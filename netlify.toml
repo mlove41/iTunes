@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# API Proxy to bypass CORS
+[[redirects]]
+  from = "/api/itunes/*"
+  to = "https://uts-api.itunes.apple.com/:splat"
+  status = 200
+  force = true
+
+# SPA Fallback (handle client-side routing if we add it later, good practice)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

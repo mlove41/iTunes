@@ -1,0 +1,59 @@
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 20px;
+    animation: fadeInUp 0.4s var(--ease-spring) both;
+}
+
+.error-state__icon {
+    color: var(--error-color);
+    margin-bottom: 20px;
+    opacity: 0.8;
+}
+
+.error-state__title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.error-state__message {
+    color: var(--error-color);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.error-state__hint {
+    color: var(--text-tertiary);
+    font-size: 0.8rem;
+    margin-bottom: 28px;
+}
+
+.error-state__retry {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    padding: 12px 32px;
+    border-radius: var(--radius-lg);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-glow);
+}
+
+.error-state__retry:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+.error-state__retry:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
