@@ -85,6 +85,22 @@
     color: var(--text-primary);
 }
 
+/* --- No Data State --- */
+.no-data-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 48px 24px;
+}
+
+.no-data-state__text {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text-secondary, #8e8e93);
+    letter-spacing: 0.02em;
+}
+
 @media (min-width: 768px) {
     .app-title {
         font-size: 2rem;

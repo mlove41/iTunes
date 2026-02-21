@@ -9,23 +9,28 @@ import { STOREFRONTS, DEFAULT_STOREFRONT, getApiUrls, getFixedUrls } from './ser
 import './App.css';
 
 const TAB_DEFS = [
-    { id: 'new-releases', label: 'New Movies', key: 'newReleases' },
+    { id: 'new-releases', label: 'New Release', key: 'newReleases' },
     { id: 'now-rentals', label: 'Now for Rent', key: 'nowRentals' },
     { id: 'pre-orders', label: 'Pre-Orders', key: 'preOrders' },
 ];
 
 /**
  * Panel for a single tab. Fetches data from the given URL.
+ * If url is null, shows "No Data" immediately without fetching.
  */
 function TabPanel({ url, isActive }) {
-    const { movies, loading, error, refetch } = useMovies(url, isActive);
+    const hasUrl = Boolean(url);
+    const { movies, loading, error, refetch } = useMovies(url, isActive && hasUrl);
 
     if (!isActive) return null;
-    if (loading) return <LoadingGrid count={12} />;
-    if (error) return <ErrorMessage message={error} onRetry={refetch} />;
-    if (movies.length === 0) {
-        return <ErrorMessage message="No content found." onRetry={refetch} />;
+    if (!hasUrl || error || (!loading && movies.length === 0)) {
+        return (
+            <div className="no-data-state">
+                <p className="no-data-state__text">No Data</p>
+            </div>
+        );
     }
+    if (loading) return <LoadingGrid count={12} />;
 
     return <MovieGrid movies={movies} />;
 }
@@ -34,14 +39,16 @@ export default function App() {
     const [activeTab, setActiveTab] = useState(TAB_DEFS[0].id);
     const [storefront, setStorefront] = useState(DEFAULT_STOREFRONT);
 
-    // Fixed URLs for New Releases & Rentals (always Thailand)
+    const isThailand = storefront === DEFAULT_STOREFRONT;
+
+    // New Releases & Rentals only available for Thailand
     const fixedUrls = useMemo(() => getFixedUrls(), []);
     // Dynamic URL for Pre-Orders (changes with country)
     const preOrderUrl = useMemo(() => getApiUrls(storefront).preOrders, [storefront]);
 
     const urlMap = {
-        newReleases: fixedUrls.newReleases,
-        nowRentals: fixedUrls.nowRentals,
+        newReleases: isThailand ? fixedUrls.newReleases : null,
+        nowRentals: isThailand ? fixedUrls.nowRentals : null,
         preOrders: preOrderUrl,
     };
 
@@ -77,7 +84,7 @@ export default function App() {
             <main>
                 {TAB_DEFS.map((tab) => (
                     <TabPanel
-                        key={tab.key === 'preOrders' ? `${tab.id}-${storefront}` : tab.id}
+                        key={`${tab.id}-${storefront}`}
                         url={urlMap[tab.key]}
                         isActive={activeTab === tab.id}
                     />
