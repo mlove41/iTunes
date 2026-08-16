@@ -64,6 +64,25 @@
     background: var(--bg-skeleton);
 }
 
+.movie-card__rental-date {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    font-weight: 600;
+    z-index: 10;
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
 /* --- Info --- */
 .movie-card__info {
     padding: 14px;

@@ -137,6 +137,7 @@ function normalizeItem(item) {
         duration: formatDuration(item.duration),
         link: item.url || '#',
         posterUrl: extractPosterUrl(item.images),
+        futureRentalAvailabilityDate: item.futureRentalAvailabilityDate || null,
     };
 }
 

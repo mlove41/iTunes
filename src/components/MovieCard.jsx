@@ -36,6 +36,11 @@ export default function MovieCard({ movie, index }) {
                         </svg>
                     </div>
                 )}
+                {movie.futureRentalAvailabilityDate && (
+                    <div className="movie-card__rental-date">
+                        Available for rent: {new Date(movie.futureRentalAvailabilityDate).toLocaleDateString()}
+                    </div>
+                )}
             </div>
             <div className="movie-card__info">
                 <h3 className="movie-card__title">{movie.title}</h3>
