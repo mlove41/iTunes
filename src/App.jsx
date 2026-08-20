@@ -41,15 +41,15 @@ export default function App() {
 
     const isThailand = storefront === DEFAULT_STOREFRONT;
 
-    // New Releases & Rentals only available for Thailand
+    // Fixed URLs for Thailand (UTS API shelves)
     const fixedUrls = useMemo(() => getFixedUrls(), []);
-    // Dynamic URL for Pre-Orders (changes with country)
-    const preOrderUrl = useMemo(() => getApiUrls(storefront).preOrders, [storefront]);
+    // Dynamic URLs for the selected storefront (RSS feeds for other countries)
+    const apiUrls = useMemo(() => getApiUrls(storefront), [storefront]);
 
     const urlMap = {
-        newReleases: isThailand ? fixedUrls.newReleases : null,
-        nowRentals: isThailand ? fixedUrls.nowRentals : null,
-        preOrders: preOrderUrl,
+        newReleases: isThailand ? fixedUrls.newReleases : apiUrls.newReleases,
+        nowRentals: isThailand ? fixedUrls.nowRentals : apiUrls.nowRentals,
+        preOrders: apiUrls.preOrders,
     };
 
     return (

@@ -70,13 +70,14 @@ const PRE_ORDER_OVERRIDES = {
 };
 
 /**
- * Builds API URLs for a given storefront ID (used for pre-orders).
+ * Builds API URLs for a given storefront ID.
+ * Uses iTunes RSS feeds for New Releases & Now Rentals, and UTS API for Pre-Orders.
  */
 export function getApiUrls(storefrontId) {
     const sf = STOREFRONTS.find((s) => s.id === storefrontId) || STOREFRONTS[0];
     return {
-        newReleases: URL_TEMPLATES.newReleases.replace('{{SF}}', sf.id),
-        nowRentals: URL_TEMPLATES.nowRentals.replace('{{SF}}', sf.id),
+        newReleases: `https://itunes.apple.com/${sf.cc}/rss/topmovies/limit=100/json`,
+        nowRentals: `https://itunes.apple.com/${sf.cc}/rss/topvideorentals/limit=100/json`,
         preOrders: PRE_ORDER_OVERRIDES[sf.id] || URL_TEMPLATES.preOrders.replace('{{SF}}', sf.id),
     };
 }
@@ -114,10 +115,16 @@ export function formatDuration(seconds) {
 }
 
 /**
- * Extracts and normalizes a poster image URL from an item's images object.
+ * Extracts and normalizes a poster image URL from an item's images object or RSS image array.
  */
 function extractPosterUrl(images) {
     if (!images) return null;
+    if (Array.isArray(images)) {
+        // iTunes RSS feed image array
+        const largest = images[images.length - 1]?.label;
+        if (!largest) return null;
+        return largest.replace(/\/\d+x\d+bb\.(png|jpg|webp)$/i, '/600x600bb.$1');
+    }
     const raw =
         images.shelfItemImage?.url ||
         images.shelfImageBackground?.url ||
@@ -127,9 +134,47 @@ function extractPosterUrl(images) {
 }
 
 /**
- * Normalizes a raw API item into a clean movie object.
+ * Extracts link URL from UTS or RSS items.
+ */
+function extractLink(item) {
+    if (typeof item.url === 'string') return item.url;
+    if (Array.isArray(item.link)) {
+        const alt = item.link.find((l) => l.attributes?.rel === 'alternate');
+        if (alt?.attributes?.href) return alt.attributes.href;
+        if (item.link[0]?.attributes?.href) return item.link[0].attributes.href;
+    } else if (item.link?.attributes?.href) {
+        return item.link.attributes.href;
+    }
+    if (typeof item.id?.label === 'string' && item.id.label.startsWith('http')) {
+        return item.id.label;
+    }
+    return '#';
+}
+
+/**
+ * Normalizes a raw API item (UTS or RSS) into a clean movie object.
  */
 function normalizeItem(item) {
+    // iTunes RSS entry format
+    if (item['im:name'] || item['im:image']) {
+        const id = item.id?.attributes?.['im:id'] || item.id?.label || String(Math.random());
+        const title = item['im:name']?.label || item.title?.label || 'Unknown';
+        const genre = item.category?.attributes?.label || item.category?.attributes?.term || '';
+        const posterUrl = extractPosterUrl(item['im:image']);
+        const link = extractLink(item);
+
+        return {
+            id,
+            title,
+            genre,
+            duration: '',
+            link,
+            posterUrl,
+            futureRentalAvailabilityDate: null,
+        };
+    }
+
+    // Standard UTS item format
     return {
         id: item.id,
         title: item.title || 'Unknown',
@@ -142,7 +187,7 @@ function normalizeItem(item) {
 }
 
 /**
- * Extracts items from the various API response formats (shelf / canvas / root).
+ * Extracts items from the various API response formats (shelf / canvas / root / RSS feed).
  */
 function extractItems(json) {
     // Standard "Shelf" format
@@ -158,6 +203,11 @@ function extractItems(json) {
     // Root level items
     if (json.items) {
         return json.items;
+    }
+
+    // iTunes RSS feed format
+    if (json.feed?.entry) {
+        return Array.isArray(json.feed.entry) ? json.feed.entry : [json.feed.entry];
     }
 
     return [];
