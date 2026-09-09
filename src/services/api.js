@@ -162,12 +162,14 @@ function normalizeItem(item) {
         const genre = item.category?.attributes?.label || item.category?.attributes?.term || '';
         const posterUrl = extractPosterUrl(item['im:image']);
         const link = extractLink(item);
+        const releaseDate = item['im:releaseDate']?.attributes?.label || item['im:releaseDate']?.label || null;
 
         return {
             id,
             title,
             genre,
             duration: '',
+            releaseDate,
             link,
             posterUrl,
             futureRentalAvailabilityDate: null,
@@ -180,6 +182,7 @@ function normalizeItem(item) {
         title: item.title || 'Unknown',
         genre: item.genres?.[0]?.name || '',
         duration: formatDuration(item.duration),
+        releaseDate: item.releaseDate || null,
         link: item.url || '#',
         posterUrl: extractPosterUrl(item.images),
         futureRentalAvailabilityDate: item.futureRentalAvailabilityDate || null,
@@ -226,9 +229,25 @@ export async function fetchMovies(url) {
     const json = await response.json();
     const rawItems = extractItems(json);
 
+    // If RSS feed (newReleases, nowRentals), sort by date desc from "im:releaseDate"
+    if (json.feed?.entry) {
+        rawItems.sort((a, b) => {
+            const dateA = a['im:releaseDate']?.label || a['im:releaseDate']?.attributes?.label;
+            const dateB = b['im:releaseDate']?.label || b['im:releaseDate']?.attributes?.label;
+            const timeA = dateA ? new Date(dateA).getTime() : 0;
+            const timeB = dateB ? new Date(dateB).getTime() : 0;
+            return timeB - timeA;
+        });
+    }
+
     // Deduplicate by ID
     const unique = Array.from(
-        new Map(rawItems.map((item) => [item.id, item])).values()
+        new Map(
+            rawItems.map((item) => {
+                const id = item.id?.attributes?.['im:id'] || item.id?.label || item.id;
+                return [id, item];
+            })
+        ).values()
     );
 
     return unique.map(normalizeItem);
